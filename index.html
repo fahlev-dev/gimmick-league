@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playmaker Gimmick League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#16211b;--mute:#5d6b62;--paper:#f2f5f1;--card:#fff;--line:#d3dcd4;--turf:#2c6b3e;--amber:#e3a008;--chip:#e6ece6}
+@media(prefers-color-scheme:dark){:root{--ink:#e9efe9;--mute:#9bab9f;--paper:#101612;--card:#18211b;--line:#2b3a2f;--chip:#223027}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,sans-serif}
+h1,h2,.num{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.01em}
+header{padding:18px 16px 0;max-width:960px;margin:0 auto}
+h1{margin:0;font-size:clamp(30px,7vw,48px);font-weight:800;line-height:1}
+.sub{color:var(--mute);font-size:13px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.live.ok:before{background:#2fa84f}.live.err:before{background:#d1332e}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);margin-top:12px}
+nav div{max-width:960px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 8px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:800 18px "Big Shoulders Display","Arial Narrow",sans-serif;padding:10px 12px 7px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--turf)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:16px}
+h2{font-size:24px;margin:22px 0 10px;font-weight:800}
+h2:first-child{margin-top:4px}
+.banner{background:#fff4d6;color:#5a4300;border:1px solid #ecd28a;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:center;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+td.l,th.l{text-align:left}
+td.pts{font:800 20px "Big Shoulders Display",sans-serif}
+tr.top td:first-child{box-shadow:inset 4px 0 var(--amber)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 7px -1px 0;border:1px solid rgba(0,0,0,.25)}
+.prog{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+.bar i{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;display:block}
+.bar i b{display:block;height:100%;background:var(--turf)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 13px;font:600 13px Figtree,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--turf);border-color:var(--turf);color:#fff}
+.day{font-weight:700;margin:18px 0 8px;font-size:14px;color:var(--mute)}
+.match{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.match.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.mt{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:6px;font-weight:600}
+.mrow .a{text-align:right}.mrow .a .dot{margin:0 0 -1px 7px}
+.score{font:800 28px "Big Shoulders Display",sans-serif;min-width:70px;text-align:center}
+.score.vs{font-size:16px;color:var(--mute)}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+.sc span:last-child{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 12px 8px}
+.box h3{font:800 19px "Big Shoulders Display",sans-serif;margin:10px 0 4px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .rk{color:var(--mute);font-variant-numeric:tabular-nums}
+li small{display:block;color:var(--mute);font-size:12px}
+li b{font:800 22px "Big Shoulders Display",sans-serif}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:6px}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--mute)}
+.tot b{display:block;font:800 30px/1.1 "Big Shoulders Display",sans-serif;color:var(--ink)}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
+.pitch{border-radius:10px;padding:16px 8px;background:repeating-linear-gradient(0deg,#2c6b3e 0 48px,#307546 48px 96px);border:2px solid #e9f0e6;color:#fff}
+.line{display:flex;justify-content:space-around;gap:6px;margin:12px 0}
+.pl{flex:1;max-width:150px;text-align:center;background:rgba(0,0,0,.28);border-radius:8px;padding:7px 4px;min-width:0}
+.pl b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.pl small{display:block;font-size:11px;opacity:.85}
+.pl span{font:800 18px "Big Shoulders Display",sans-serif;color:#ffd35c}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);padding:20px;text-align:center}
+footer{max-width:960px;margin:0 auto;padding:10px 16px 30px;color:var(--mute);font-size:12px}
+@media(max-width:520px){th,td{padding:8px 5px}.mrow{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Playmaker Gimmick League</h1>
+  <div class="sub"><span id="season"></span><span id="status" class="live">Memuat…</span></div>
+</header>
+<nav><div role="tablist" id="tabs"></div></nav>
+<main id="view"></main>
+<footer>Data otomatis dari sheet admin. Halaman memuat ulang data setiap beberapa menit.</footer>
+
+<script>
+/* ===== PENGATURAN: tempel link CSV sheet "Web" yang sudah dipublikasikan ===== */
+const CONFIG = {
+  CSV_URL: "",        // contoh: "https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=123&single=true&output=csv"
+  REFRESH_SEC: 120    // interval muat ulang otomatis (detik)
+};
+/* Data contoh (salinan sheet "Web" per 2026-11-20), dipakai bila CSV_URL kosong / gagal dimuat */
+const DEMO = `tipe,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19
+meta,judul,Playmaker Gimmick League
+meta,season,Season 9 2026
+meta,total,36
+meta,selesai,6
+meta,gol,16
+meta,update,2026-11-20
+meta,done,6,0,0,0,0,0
+klasemen,1,Blue Lion,3,3,0,0,9,0,9,9,3
+klasemen,2,Red Demon,3,1,1,1,2,5,-3,4,1
+klasemen,3,White Angel,3,1,0,2,4,6,-2,3,0
+klasemen,4,Black Rimbo,3,0,1,2,1,5,-4,1,1
+jadwal,M001,1,2026-11-20,20:00,20:20,Black Rimbo,1,3,White Angel,Cijerah Soccer Arena,Yafa (A: Syahdan),"Fahlev, Hiroyuki, Dr. Anwar",Selesai
+jadwal,M002,1,2026-11-20,20:20,20:40,Blue Lion,4,0,Red Demon,Cijerah Soccer Arena,"Pebri (A: Hasbi), Hasbi (A: Pebri), Hasbi (A: Daiki), Syahdan (A: Pebri)",–,Selesai
+jadwal,M003,1,2026-11-20,20:40,21:00,Black Rimbo,0,2,Blue Lion,Cijerah Soccer Arena,–,"Pebri (A: Hasbi), Hasbi (A: Nuha)",Selesai
+jadwal,M004,1,2026-11-20,21:00,21:20,White Angel,1,2,Red Demon,Cijerah Soccer Arena,Dinan,"Randi (A: Dull), Gugum (A: Randi)",Selesai
+jadwal,M005,1,2026-11-20,21:20,21:40,Black Rimbo,0,0,Red Demon,Cijerah Soccer Arena,–,–,Selesai
+jadwal,M006,1,2026-11-20,21:40,22:00,White Angel,0,3,Blue Lion,Cijerah Soccer Arena,–,"Hasbi (A: Dito), Dito, Dito (A: Dendi)",Selesai
+jadwal,M007,2,2026-11-27,20:00,20:20,White Angel,,,Blue Lion,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M008,2,2026-11-27,20:20,20:40,Red Demon,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M009,2,2026-11-27,20:40,21:00,White Angel,,,Red Demon,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M010,2,2026-11-27,21:00,21:20,Blue Lion,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M011,2,2026-11-27,21:20,21:40,White Angel,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M012,2,2026-11-27,21:40,22:00,Blue Lion,,,Red Demon,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M013,3,2026-12-06,06:00,06:20,Blue Lion,,,Red Demon,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M014,3,2026-12-06,06:20,06:40,Black Rimbo,,,White Angel,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M015,3,2026-12-06,06:40,07:00,Blue Lion,,,Black Rimbo,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M016,3,2026-12-06,07:00,07:20,Red Demon,,,White Angel,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M017,3,2026-12-06,07:20,07:40,Blue Lion,,,White Angel,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M018,3,2026-12-06,07:40,08:00,Red Demon,,,Black Rimbo,Pindad Soccer Arena,,,Dijadwalkan
+jadwal,M019,4,2026-12-13,16:00,16:20,Red Demon,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M020,4,2026-12-13,16:20,16:40,White Angel,,,Blue Lion,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M021,4,2026-12-13,16:40,17:00,Red Demon,,,White Angel,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M022,4,2026-12-13,17:00,17:20,Black Rimbo,,,Blue Lion,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M023,4,2026-12-13,17:20,17:40,Blue Lion,,,Red Demon,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M024,4,2026-12-13,17:40,18:00,White Angel,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M025,5,2026-12-20,16:00,16:20,Black Rimbo,,,White Angel,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M026,5,2026-12-20,16:20,16:40,Blue Lion,,,Red Demon,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M027,5,2026-12-20,16:40,17:00,Black Rimbo,,,Blue Lion,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M028,5,2026-12-20,17:00,17:20,White Angel,,,Red Demon,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M029,5,2026-12-20,17:20,17:40,Red Demon,,,Black Rimbo,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M030,5,2026-12-20,17:40,18:00,White Angel,,,Blue Lion,Cijerah Soccer Arena,,,Dijadwalkan
+jadwal,M031,6,2027-01-02,19:00,19:20,White Angel,,,Blue Lion,Saraga ITB,,,Dijadwalkan
+jadwal,M032,6,2027-01-02,19:20,19:40,Red Demon,,,Black Rimbo,Saraga ITB,,,Dijadwalkan
+jadwal,M033,6,2027-01-02,19:40,20:00,White Angel,,,Red Demon,Saraga ITB,,,Dijadwalkan
+jadwal,M034,6,2027-01-02,20:00,20:20,Blue Lion,,,Black Rimbo,Saraga ITB,,,Dijadwalkan
+jadwal,M035,6,2027-01-02,20:20,20:40,Black Rimbo,,,White Angel,Saraga ITB,,,Dijadwalkan
+jadwal,M036,6,2027-01-02,20:40,21:00,Blue Lion,,,Red Demon,Saraga ITB,,,Dijadwalkan
+top_skor,1,Hasbi,Blue Lion (3x),4,0,3
+top_skor,2,Pebri,Blue Lion (3x),2,0,3
+top_skor,2,Dito,Blue Lion (3x),2,0,3
+top_skor,4,Hiroyuki,White Angel (3x),1,0,3
+top_skor,4,Dinan,White Angel (3x),1,0,3
+top_skor,4,Gugum,Red Demon (3x),1,0,3
+top_skor,4,Randi,Red Demon (3x),1,0,3
+top_skor,4,Yafa,Black Rimbo (3x),1,0,3
+top_skor,4,Syahdan,"Black Rimbo (1x), Blue Lion (2x)",1,0,3
+top_skor,4,Fahlev,White Angel (1x),1,0,1
+top_assist,1,Pebri,Blue Lion (3x),2,3
+top_assist,2,Hasbi,Blue Lion (3x),2,3
+top_assist,3,Randi,Red Demon (3x),1,3
+top_assist,4,Dull,Red Demon (3x),1,3
+top_assist,5,Nuha,Blue Lion (3x),1,3
+top_assist,6,Daiki,Blue Lion (3x),1,3
+top_assist,7,Dendi,Blue Lion (3x),1,3
+top_assist,8,Dito,Blue Lion (3x),1,3
+top_assist,9,Syahdan,"Black Rimbo (1x), Blue Lion (2x)",1,3
+top_gk,1,Nuha,Blue Lion (3x),3,0,3
+top_gk,2,Rehan Mencho,Red Demon (3x),1,5,3
+top_gk,2,Nugi,Black Rimbo (3x),1,5,3
+top_df,1,Faris,Blue Lion (3x),3,0,3
+top_df,1,Alfi,Blue Lion (3x),3,0,3
+top_df,1,Yuda,Blue Lion (3x),3,0,3
+top_df,1,Yudha,Blue Lion (3x),3,0,3
+top_df,5,Syahdan,"Black Rimbo (1x), Blue Lion (2x)",2,3,3
+top_df,6,Ferdit,Red Demon (3x),1,5,3
+top_df,6,Hafiz,Red Demon (3x),1,5,3
+top_df,6,Rivan,Red Demon (3x),1,5,3
+top_df,6,Iqbal,Black Rimbo (3x),1,5,3
+top_df,6,Fahreza,Black Rimbo (3x),1,5,3
+aw_terbaik,1,Hasbi,Blue Lion (3x),LW,3,4,2,0,17.5
+aw_terbaik,2,Pebri,Blue Lion (3x),AM,3,2,2,0,11.5
+aw_terbaik,3,Syahdan,"Black Rimbo (1x), Blue Lion (2x)",CB,3,1,1,2,10.5
+aw_kiper,1,Nuha,Blue Lion (3x),GK,3,0,1,3,9.5
+aw_kiper,2,Rehan Mencho,Red Demon (3x),GK,3,0,0,1,1
+aw_kiper,3,Nugi,Black Rimbo (3x),GK,3,0,0,1,1
+aw_xi,1,Nuha,Blue Lion (3x),GK,3,0,1,3,9.5
+aw_xi,2,Syahdan,"Black Rimbo (1x), Blue Lion (2x)",CB,3,1,1,2,10.5
+aw_xi,3,Faris,Blue Lion (3x),CB,3,0,0,3,7.5
+aw_xi,4,Alfi,Blue Lion (3x),RB,3,0,0,3,7.5
+aw_xi,5,Yuda,Blue Lion (3x),LB,3,0,0,3,7.5
+aw_xi,6,Pebri,Blue Lion (3x),AM,3,2,2,0,11.5
+aw_xi,7,Hiroyuki,White Angel (3x),CM,3,1,0,0,4.5
+aw_xi,8,Gugum,Red Demon (3x),CM,3,1,0,0,4.5
+aw_xi,9,Hasbi,Blue Lion (3x),LW,3,4,2,0,17.5
+aw_xi,10,Dito,Blue Lion (3x),RW,3,2,1,0,9.5
+aw_xi,11,Randi,Red Demon (3x),RW,3,1,1,0,6.5
+stat,Laga dijadwalkan,6,6,6,6,6,6,36
+stat,Laga selesai,6,0,0,0,0,0,6
+stat,Total gol,16,0,0,0,0,0,16
+stat,Gol tim kandang,6,0,0,0,0,0,6
+stat,Gol tim tandang,10,0,0,0,0,0,10
+stat,Rata-rata gol per laga,2.6667,,,,,,2.6667
+stat,Kemenangan tim kandang,1,0,0,0,0,0,1
+stat,Seri,1,0,0,0,0,0,1
+stat,Kemenangan tim tandang,4,0,0,0,0,0,4
+stat,Laga tanpa gol (0-0),1,0,0,0,0,0,1
+stat,Clean sheet klub,5,0,0,0,0,0,5
+stat,Gol penalti,0,0,0,0,0,0,0
+stat,Assist,11,0,0,0,0,0,11
+stat,Kartu kuning,0,0,0,0,0,0,0
+stat,Kartu merah,0,0,0,0,0,0,0
+stat,Pemain yang bermain (unik),42,0,0,0,0,0,42
+stat,Pemain pindah klub dalam matchday,1,0,0,0,0,0,1
+stat,Pemain pindah posisi dalam matchday,0,0,0,0,0,0,0
+club_poin,White Angel,3,,,,,,3
+club_poin,Red Demon,4,,,,,,4
+club_poin,Blue Lion,9,,,,,,9
+club_poin,Black Rimbo,1,,,,,,1
+club_gm,White Angel,4,,,,,,4
+club_gm,Red Demon,2,,,,,,2
+club_gm,Blue Lion,9,,,,,,9
+club_gm,Black Rimbo,1,,,,,,1
+club_gk,White Angel,6,,,,,,6
+club_gk,Red Demon,5,,,,,,5
+club_gk,Blue Lion,0,,,,,,0
+club_gk,Black Rimbo,5,,,,,,5
+venue,Cijerah Soccer Arena
+venue,Pindad Soccer Arena
+venue,Saraga ITB
+pemain,Dave,White Angel,,,,,,GK,,,,,,GK,3,0,0,0,6
+pemain,Ivay,White Angel,,,,,,CB,,,,,,CB,3,0,0,0,6
+pemain,Ridho Kiper,White Angel,,,,,,CB,,,,,,CB,3,0,0,0,6
+pemain,Rizaldy,White Angel,,,,,,RB,,,,,,RB,3,0,0,0,6
+pemain,Fathur,White Angel,,,,,,LB,,,,,,LB,3,0,0,0,6
+pemain,Hiroyuki,White Angel,,,,,,CM,,,,,,CM,3,1,0,0,6
+pemain,Dinan,White Angel,,,,,,RW,,,,,,RW,3,1,0,0,6
+pemain,Ersya,White Angel,,,,,,LW,,,,,,LW,3,0,0,0,6
+pemain,Ivan,White Angel,,,,,,CF,,,,,,CF,3,0,0,0,6
+pemain,Rehan Mencho,Red Demon,,,,,,GK,,,,,,GK,3,0,0,1,5
+pemain,Ferdit,Red Demon,,,,,,CB,,,,,,CB,3,0,0,1,5
+pemain,Hafiz,Red Demon,,,,,,RB,,,,,,RB,3,0,0,1,5
+pemain,Rivan,Red Demon,,,,,,LB,,,,,,LB,3,0,0,1,5
+pemain,Hendro Lie,Red Demon,,,,,,DM,,,,,,DM,3,0,0,0,5
+pemain,Gugum,Red Demon,,,,,,CM,,,,,,CM,3,1,0,0,5
+pemain,Nashr,Red Demon,,,,,,AM,,,,,,AM,3,0,0,0,5
+pemain,Randi,Red Demon,,,,,,RW,,,,,,RW,3,1,1,0,5
+pemain,Dull,Red Demon,,,,,,LW,,,,,,LW,3,0,1,0,5
+pemain,Moza,Red Demon,,,,,,CF,,,,,,CF,3,0,0,0,5
+pemain,Nuha,Blue Lion,,,,,,GK,,,,,,GK,3,0,1,3,0
+pemain,Faris,Blue Lion,,,,,,CB,,,,,,CB,3,0,0,3,0
+pemain,Alfi,Blue Lion,,,,,,RB,,,,,,RB,3,0,0,3,0
+pemain,Yuda,Blue Lion,,,,,,LB,,,,,,LB,3,0,0,3,0
+pemain,Yudha,Blue Lion,,,,,,LB,,,,,,LB,3,0,0,3,0
+pemain,Daiki,Blue Lion,,,,,,DM,,,,,,DM,3,0,1,0,0
+pemain,Dendi,Blue Lion,,,,,,CM,,,,,,CM,3,0,1,0,0
+pemain,Pebri,Blue Lion,,,,,,AM,,,,,,AM,3,2,2,0,0
+pemain,Dito,Blue Lion,,,,,,RW,,,,,,RW,3,2,1,0,0
+pemain,Hasbi,Blue Lion,,,,,,LW,,,,,,LW,3,4,2,0,0
+pemain,Bagus,Blue Lion,,,,,,CF,,,,,,CF,3,0,0,0,0
+pemain,Nugi,Black Rimbo,,,,,,GK,,,,,,GK,3,0,0,1,5
+pemain,Iqbal,Black Rimbo,,,,,,CB,,,,,,CB,3,0,0,1,5
+pemain,Fahreza,Black Rimbo,,,,,,RB,,,,,,RB,3,0,0,1,5
+pemain,Yudis,Black Rimbo,,,,,,DM,,,,,,DM,3,0,0,0,5
+pemain,Afin Romli,Black Rimbo,,,,,,CM,,,,,,CM,3,0,0,0,5
+pemain,Julian,Black Rimbo,,,,,,AM,,,,,,AM,3,0,0,0,5
+pemain,Isaac,Black Rimbo,,,,,,RW,,,,,,RW,3,0,0,0,5
+pemain,Dafitra,Black Rimbo,,,,,,LW,,,,,,LW,3,0,0,0,5
+pemain,Yafa,Black Rimbo,,,,,,CF,,,,,,CF,3,1,0,0,5
+pemain,Syahdan,Black Rimbo (1/3) + Blue Lion (2/3),,,,,,CB,,,,,,CB,3,1,1,2,3
+pemain,Fahlev,White Angel (1/3),,,,,,(belum diisi),,,,,,,1,1,0,0,1
+pemain,Dr. Anwar,White Angel (1/3),,,,,,(belum diisi),,,,,,,1,1,0,0,1
+`;
+
+const CLUBS = {"White Angel":"#9aa7b8","Red Demon":"#d1332e","Blue Lion":"#2563c9","Black Rimbo":"#222a30"};
+const TABS = [["klasemen","Klasemen"],["jadwal","Jadwal"],["statistik","Statistik"],["pemain","Pemain"],["penghargaan","Penghargaan"],["rekap","Rekap"]];
+const st = {tab:"klasemen", md:null, q:"", club:"", m:null, src:"demo", err:""};
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = x => { const n = parseFloat(x); return isNaN(n) ? 0 : n; };
+const fmt = x => { const n = num(x); return Number.isInteger(n) ? n : +n.toFixed(1); };
+const dot = n => `<i class="dot" style="background:${CLUBS[n] || "#7b8b80"}"></i>`;
+const clubTxt = s => /,|\+/.test(s) ? s : String(s).replace(/\s*\(\d+x\)/, "");
+
+function parseCSV(t){
+  const rows=[]; let r=[], f="", q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===","){ r.push(f); f="" }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&t[i+1]==="\n") i++; r.push(f); rows.push(r); r=[]; f="" }
+    else f+=c;
+  }
+  if(f!==""||r.length){ r.push(f); rows.push(r) }
+  return rows;
+}
+function buildModel(csv){
+  const m={meta:{}};
+  for(const r of parseCSV(csv)){
+    const t=(r[0]||"").trim(); if(!t||t==="tipe") continue;
+    const v=r.slice(1);
+    if(t==="meta") m.meta[v[0]]=v.slice(1); else (m[t]=m[t]||[]).push(v);
+  }
+  return m;
+}
+const M = k => (st.m && st.m[k]) || [];
+const meta = k => ((st.m && st.m.meta[k]) || [""])[0];
+
+async function load(){
+  let csv=DEMO, src="demo";
+  if(CONFIG.CSV_URL){
+    try{
+      const u=CONFIG.CSV_URL+(CONFIG.CSV_URL.includes("?")?"&":"?")+"_="+Date.now();
+      const res=await fetch(u,{cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      csv=await res.text(); src="live"; st.err="";
+      try{localStorage.setItem("pgl_csv",csv)}catch(e){}
+    }catch(e){
+      st.err=e.message; src="cache";
+      try{csv=localStorage.getItem("pgl_csv")||DEMO; if(csv===DEMO) src="demo"}catch(_){}
+    }
+  }
+  st.m=buildModel(csv); st.src=src;
+  if(st.md===null) st.md=defaultMd();
+  head(); draw();
+}
+function defaultMd(){
+  const j=M("jadwal"); const open=j.find(r=>r[12]!=="Selesai");
+  return open ? num(open[1]) : (j.length ? num(j[j.length-1][1]) : 1);
+}
+function head(){
+  document.getElementById("title").textContent=meta("judul")||"Playmaker Gimmick League";
+  document.getElementById("season").textContent=meta("season");
+  const s=document.getElementById("status");
+  const upd=meta("update");
+  s.className="live "+(st.src==="live"?"ok":st.src==="cache"?"err":"");
+  s.textContent = st.src==="live" ? "Tersambung ke sheet · data per "+upd
+    : st.src==="cache" ? "Gagal memuat sheet ("+st.err+"), menampilkan data tersimpan · "+upd
+    : "Data contoh · per "+upd;
+}
+
+/* ---------- tampilan ---------- */
+function klasemen(){
+  const k=M("klasemen"), total=num(meta("total")), done=num(meta("selesai"));
+  const champ = total && done>=total;
+  const rows=k.map((r,i)=>`<tr class="${i===0?"top":""}"><td>${esc(r[0])}</td><td class="l">${dot(r[1])}${esc(r[1])}${champ&&i===0?" 🏆":""}</td>${[2,3,4,5,6,7,8].map(j=>`<td>${fmt(r[j])}</td>`).join("")}<td class="pts">${fmt(r[9])}</td></tr>`).join("");
+  const mds=(st.m.meta.done||[]).map(d=>`<i><b style="width:${Math.min(100,num(d)/6*100)}%"></b></i>`).join("");
+  return `<h2>Klasemen</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th class="l">Klub</th><th>Main</th><th>M</th><th>S</th><th>K</th><th>GM</th><th>GK</th><th>SG</th><th>Poin</th></tr></thead><tbody>${rows||`<tr><td colspan="10" class="empty">Belum ada data.</td></tr>`}</tbody></table></div>
+  <p class="note">Urutan: poin → head to head → selisih gol → gol memasukkan. M/S/K = menang/seri/kalah, GM/GK = gol memasukkan/kemasukan, SG = selisih gol.</p>
+  <div class="prog">${done} dari ${total} laga selesai${champ?" · musim selesai":""}<div class="bar" title="Laga selesai per matchday">${mds}</div></div>
+  ${recent()}`;
+}
+function recent(){
+  const fin=M("jadwal").filter(r=>r[12]==="Selesai").slice(-3).reverse();
+  if(!fin.length) return "";
+  return `<h2>Hasil terakhir</h2>`+fin.map(matchCard).join("");
+}
+function matchCard(r,nextId){
+  const [id,md,date,t1,t2,h,hs,as,a,venue,sh,sa,status]=r;
+  const fin=status==="Selesai";
+  const sc=fin?`<div class="score">${fmt(hs)} – ${fmt(as)}</div>`:`<div class="score vs">${esc(t1)}</div>`;
+  return `<article class="match${id===nextId?" next":""}">
+    <div class="mt"><span>${esc(id)} · Matchday ${esc(md)}${id===nextId?" · Berikutnya":""}</span><span>${esc(t1)}–${esc(t2)} · ${esc(venue)}</span></div>
+    <div class="mrow"><span>${dot(h)}${esc(h)}</span>${sc}<span class="a">${esc(a)}${dot(a)}</span></div>
+    ${fin&&((sh&&sh!=="–")||(sa&&sa!=="–"))?`<p class="sc"><span>${sh==="–"?"":esc(sh)}</span><span>${sa==="–"?"":esc(sa)}</span></p>`:""}
+  </article>`;
+}
+function fmtDate(s){
+  const [y,m,d]=s.split("-").map(Number); if(!y) return s;
+  return new Date(y,m-1,d).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function jadwal(){
+  const j=M("jadwal"); const mds=[...new Set(j.map(r=>num(r[1])))];
+  const next=(j.find(r=>r[12]!=="Selesai")||[])[0];
+  const chips=`<div class="chips">${["all",...mds].map(x=>`<button data-md="${x}" aria-pressed="${String(st.md)===String(x)}">${x==="all"?"Semua":"Matchday "+x}</button>`).join("")}</div>`;
+  const list=j.filter(r=>st.md==="all"||num(r[1])===num(st.md));
+  let out="",cur="";
+  for(const r of list){ if(r[2]!==cur){cur=r[2]; out+=`<div class="day">${esc(fmtDate(cur))}</div>`} out+=matchCard(r,next) }
+  return `<h2>Jadwal & hasil</h2>${chips}${out||`<div class="empty">Tidak ada laga.</div>`}`;
+}
+function rank(title,key,sub,val){
+  const rows=M(key).map(r=>`<li><span class="rk">${esc(r[0])}</span><span>${esc(r[1])}<small>${esc(clubTxt(r[2]))} · ${sub(r)}</small></span><b>${fmt(val(r))}</b></li>`).join("");
+  return `<div class="box"><h3>${title}</h3><ol>${rows||`<li><span></span><span class="empty">Belum ada data</span><span></span></li>`}</ol></div>`;
+}
+function statistik(){
+  const s=Object.fromEntries(M("stat").map(r=>[r[0],r[7]]));
+  const pick=(l,t)=>`<div><b>${fmt(s[l])}</b>${t}</div>`;
+  return `<h2>Statistik musim</h2>
+  <div class="tot">${pick("Total gol","gol")}${pick("Rata-rata gol per laga","gol per laga")}${pick("Assist","assist")}${pick("Clean sheet klub","clean sheet")}</div>
+  <div class="grid" style="margin-top:14px">
+  ${rank("Top skor","top_skor",r=>`${r[5]} main`,r=>r[3])}
+  ${rank("Top assist","top_assist",r=>`${r[4]} main`,r=>r[3])}
+  ${rank("Clean sheet kiper","top_gk",r=>`kebobolan ${r[4]}`,r=>r[3])}
+  ${rank("Clean sheet bek","top_df",r=>`kebobolan ${r[4]}`,r=>r[3])}
+  </div>`;
+}
+function pemain(){
+  const all=M("pemain").map(r=>{
+    const klub=[...new Set(r.slice(1,7).filter(Boolean))].join(" / ");
+    return {n:r[0],klub,pos:(r[13]||"").startsWith("(")?"–":(r[13]||"–"),main:r[14],g:r[15],a:r[16],cs:r[17]};
+  });
+  const clubs=Object.keys(CLUBS);
+  const chips=`<div class="chips">${["",...clubs].map(c=>`<button data-club="${esc(c)}" aria-pressed="${st.club===c}">${c||"Semua klub"}</button>`).join("")}</div>`;
+  const q=st.q.trim().toLowerCase();
+  const rows=all.filter(p=>(!st.club||p.klub.includes(st.club))&&(!q||p.n.toLowerCase().includes(q))).map(p=>`<tr><td class="l">${esc(p.n)}</td><td class="l">${esc(clubTxt(p.klub).replace(/\s*\(\d\/\d\)/g,""))}</td><td>${esc(p.pos)}</td><td>${fmt(p.main)}</td><td>${fmt(p.g)}</td><td>${fmt(p.a)}</td><td>${fmt(p.cs)}</td></tr>`).join("");
+  return `<h2>Pemain</h2><input type="search" id="q" placeholder="Cari nama pemain" value="${esc(st.q)}" aria-label="Cari pemain">${chips}
+  <div class="scroll"><table><thead><tr><th class="l">Nama</th><th class="l">Klub</th><th>Pos</th><th>Main</th><th>Gol</th><th>Assist</th><th>CS</th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="empty">Pemain tidak ditemukan.</td></tr>`}</tbody></table></div>
+  <p class="note">${all.length} pemain terdaftar. Klub dengan lebih dari satu nama berarti pemain berpindah klub antar laga. CS = clean sheet.</p>`;
+}
+function penghargaan(){
+  const prov=num(meta("selesai"))<num(meta("total"));
+  const top=(title,key)=>`<div class="box"><h3>${title}</h3><ol>${M(key).map(r=>`<li><span class="rk">${esc(r[0])}</span><span>${esc(r[1])}<small>${esc(clubTxt(r[2]))} · ${esc(r[3])} · ${fmt(r[5])} gol · ${fmt(r[6])} assist · ${fmt(r[7])} CS</small></span><b>${fmt(r[8])}</b></li>`).join("")||`<li><span></span><span class="empty">Belum ada data</span><span></span></li>`}</ol></div>`;
+  const G={FW:["RW","LW","CF"],MF:["DM","CM","AM"],DF:["CB","RB","LB"],GK:["GK"]};
+  const xi=M("aw_xi"); const line=g=>{
+    const ORD=["LB","CB","RB","DM","CM","AM","LW","CF","RW","GK"];
+    const ps=xi.filter(r=>G[g].includes(r[3])).sort((a,b)=>ORD.indexOf(a[3])-ORD.indexOf(b[3]));
+    return ps.length?`<div class="line">${ps.map(r=>`<div class="pl"><b>${esc(r[1])}</b><small>${esc(r[3])} · ${esc(clubTxt(r[2]))}</small><span>${fmt(r[8])}</span></div>`).join("")}</div>`:"";
+  };
+  return `<h2>Penghargaan</h2>${prov?`<div class="banner">Status sementara: kompetisi belum selesai (${meta("selesai")} dari ${meta("total")} laga).</div>`:""}
+  <div class="grid">${top("Pemain terbaik","aw_terbaik")}${top("Kiper terbaik","aw_kiper")}</div>
+  <h2>Sebelas terbaik</h2>
+  ${xi.length?`<div class="pitch">${["FW","MF","DF","GK"].map(line).join("")}</div>`:`<div class="empty">Belum ada data.</div>`}
+  <p class="note">Skor = statistik berbobot (main, gol, assist, clean sheet, kartu) ditambah nilai panitia. Hanya pemain yang memenuhi batas minimal laga yang dinilai.</p>`;
+}
+function rekap(){
+  const head=`<tr><th class="l"></th>${[1,2,3,4,5,6].map(i=>`<th>MD${i}</th>`).join("")}<th>Total</th></tr>`;
+  const tbl=(title,rows,club)=>`<h2>${title}</h2><div class="scroll"><table><thead>${head}</thead><tbody>${rows.map(r=>`<tr><td class="l">${club?dot(r[0]):""}${esc(r[0])}</td>${[1,2,3,4,5,6,7].map(i=>`<td>${r[i]===""||r[i]==null?"–":fmt(r[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const venues=M("venue").map(r=>r[0]).filter(Boolean);
+  return tbl("Ringkasan per matchday",M("stat"),false)+tbl("Poin klub per matchday",M("club_poin"),true)+tbl("Gol memasukkan per matchday",M("club_gm"),true)+tbl("Gol kebobolan per matchday",M("club_gk"),true)+(venues.length?`<h2>Venue</h2><div class="box"><ol>${venues.map(v=>`<li><span></span><span>${esc(v)}</span><span></span></li>`).join("")}</ol></div>`:"");
+}
+const VIEWS={klasemen,jadwal,statistik,pemain,penghargaan,rekap};
+function draw(){
+  document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${st.tab===k}">${l}</button>`).join("");
+  const banner = st.src==="demo" ? `<div class="banner">Menampilkan data contoh. Isi <code>CSV_URL</code> di bagian atas skrip file ini dengan link CSV sheet "Web" agar tersambung otomatis.</div>` : "";
+  document.getElementById("view").innerHTML=banner+VIEWS[st.tab]();
+  const q=document.getElementById("q"); if(q){ q.addEventListener("input",e=>{st.q=e.target.value; const p=e.target.selectionStart; draw(); const n=document.getElementById("q"); n.focus(); n.setSelectionRange(p,p)}) }
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.tab){ st.tab=b.dataset.tab; location.hash=st.tab; draw(); scrollTo(0,0) }
+  else if("md" in b.dataset){ st.md=b.dataset.md==="all"?"all":num(b.dataset.md); draw() }
+  else if("club" in b.dataset){ st.club=b.dataset.club; draw() }
+});
+const h=location.hash.slice(1); if(VIEWS[h]) st.tab=h;
+load();
+setInterval(load,Math.max(30,CONFIG.REFRESH_SEC)*1000);
+</script>
+</body>
+</html>
