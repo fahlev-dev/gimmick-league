@@ -74,6 +74,12 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .pl span{font:800 18px "Big Shoulders Display",sans-serif;color:#ffd35c}
 .note{font-size:12.5px;color:var(--mute);margin-top:8px}
 .empty{color:var(--mute);padding:20px;text-align:center}
+.hero{background:var(--turf);color:#fff;border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero small{display:block;opacity:.85;font-size:12.5px}
+.hero h3{margin:2px 0;font:800 28px/1.05 "Big Shoulders Display",sans-serif}
+.hero .num{font:800 46px/1 "Big Shoulders Display",sans-serif;color:#ffd35c;text-align:right}
+.hero .num small{color:#fff}
+.w li{grid-template-columns:48px 1fr auto}
 footer{max-width:960px;margin:0 auto;padding:10px 16px 30px;color:var(--mute);font-size:12px}
 @media(max-width:520px){th,td{padding:8px 5px}.mrow{font-size:14px}}
 </style>
@@ -90,7 +96,8 @@ footer{max-width:960px;margin:0 auto;padding:10px 16px 30px;color:var(--mute);fo
 <script>
 /* ===== PENGATURAN: tempel link CSV sheet "Web" yang sudah dipublikasikan ===== */
 const CONFIG = {
-  CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-em2Hk0XboSR_ncHES9vB5Pv0Pb1u_pHXEJ6pt-BQTcsmH5DQ7G4yQ0hm-QpN8Q/pub?gid=538891754&single=true&output=csv",        // contoh: "https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=123&single=true&output=csv"
+  CSV_URL: "",        // contoh: "https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=123&single=true&output=csv"
+  STAT_URL: "",       // link CSV sheet "Input Statistik" (untuk tab Terbaik Pekan)
   REFRESH_SEC: 120    // interval muat ulang otomatis (detik)
 };
 /* Data contoh (salinan sheet "Web" per 2026-11-20), dipakai bila CSV_URL kosong / gagal dimuat */
@@ -268,9 +275,138 @@ pemain,Fahlev,White Angel (1/3),,,,,,(belum diisi),,,,,,,1,1,0,0,1
 pemain,Dr. Anwar,White Angel (1/3),,,,,,(belum diisi),,,,,,,1,1,0,0,1
 `;
 
+const DEMO_STAT = `ID Laga,Laga,Pemain,Klub,Posisi,Gol,Gol Penalti,Assist,Kuning,Merah,Main,Klub,Posisi,Lawan,Kebobolan,Clean Sheet,Dihitung,Cek,Matchday
+M001,Black Rimbo vs White Angel,Nugi,Black Rimbo,GK,0,0,0,,,1,Black Rimbo,GK,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Iqbal,Black Rimbo,CB,0,0,0,,,1,Black Rimbo,CB,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Fahreza,Black Rimbo,RB,0,0,0,,,1,Black Rimbo,RB,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Yudis,Black Rimbo,DM,0,0,0,,,1,Black Rimbo,DM,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Afin Romli,Black Rimbo,CM,0,0,0,,,1,Black Rimbo,CM,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Julian,Black Rimbo,AM,0,0,0,,,1,Black Rimbo,AM,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Isaac,Black Rimbo,RW,0,0,0,,,1,Black Rimbo,RW,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Dafitra,Black Rimbo,LW,0,0,0,,,1,Black Rimbo,LW,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Yafa,Black Rimbo,CF,1,0,0,,,1,Black Rimbo,CF,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Syahdan,Black Rimbo,CB,0,0,1,,,1,Black Rimbo,CB,White Angel,3,0,1,OK,1
+M001,Black Rimbo vs White Angel,Dave,White Angel,GK,0,0,0,,,1,White Angel,GK,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Ivay,White Angel,CB,0,0,0,,,1,White Angel,CB,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Ridho Kiper,White Angel,CB,0,0,0,,,1,White Angel,CB,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Rizaldy,White Angel,RB,0,0,0,,,1,White Angel,RB,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Fathur,White Angel,LB,0,0,0,,,1,White Angel,LB,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Hiroyuki,White Angel,CM,1,0,0,,,1,White Angel,CM,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Dinan,White Angel,RW,0,0,0,,,1,White Angel,RW,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Ersya,White Angel,LW,0,0,0,,,1,White Angel,LW,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Ivan,White Angel,CF,0,0,0,,,1,White Angel,CF,Black Rimbo,1,0,1,OK,1
+M001,Black Rimbo vs White Angel,Fahlev,White Angel,,1,0,0,,,1,White Angel,?,Black Rimbo,1,0,1,Pilih posisi (kolom Posisi),1
+M001,Black Rimbo vs White Angel,Dr. Anwar,White Angel,,1,0,0,,,1,White Angel,?,Black Rimbo,1,0,1,Pilih posisi (kolom Posisi),1
+M002,Blue Lion vs Red Demon,Nuha,Blue Lion,GK,0,0,0,,,1,Blue Lion,GK,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Faris,Blue Lion,CB,0,0,0,,,1,Blue Lion,CB,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Alfi,Blue Lion,RB,0,0,0,,,1,Blue Lion,RB,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Yuda,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Yudha,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Daiki,Blue Lion,DM,0,0,1,,,1,Blue Lion,DM,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Dendi,Blue Lion,CM,0,0,0,,,1,Blue Lion,CM,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Pebri,Blue Lion,AM,1,0,2,,,1,Blue Lion,AM,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Dito,Blue Lion,RW,0,0,0,,,1,Blue Lion,RW,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Hasbi,Blue Lion,LW,2,0,1,,,1,Blue Lion,LW,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Bagus,Blue Lion,CF,0,0,0,,,1,Blue Lion,CF,Red Demon,0,0,1,OK,1
+M002,Blue Lion vs Red Demon,Syahdan,Blue Lion,CB,1,0,0,,,1,Blue Lion,CB,Red Demon,0,1,1,OK,1
+M002,Blue Lion vs Red Demon,Rehan Mencho,Red Demon,GK,0,0,0,,,1,Red Demon,GK,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Ferdit,Red Demon,CB,0,0,0,,,1,Red Demon,CB,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Hafiz,Red Demon,RB,0,0,0,,,1,Red Demon,RB,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Rivan,Red Demon,LB,0,0,0,,,1,Red Demon,LB,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Hendro Lie,Red Demon,DM,0,0,0,,,1,Red Demon,DM,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Gugum,Red Demon,CM,0,0,0,,,1,Red Demon,CM,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Nashr,Red Demon,AM,0,0,0,,,1,Red Demon,AM,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Randi,Red Demon,RW,0,0,0,,,1,Red Demon,RW,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Dull,Red Demon,LW,0,0,0,,,1,Red Demon,LW,Blue Lion,4,0,1,OK,1
+M002,Blue Lion vs Red Demon,Moza,Red Demon,CF,0,0,0,,,1,Red Demon,CF,Blue Lion,4,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Nugi,Black Rimbo,GK,0,0,0,,,1,Black Rimbo,GK,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Iqbal,Black Rimbo,CB,0,0,0,,,1,Black Rimbo,CB,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Fahreza,Black Rimbo,RB,0,0,0,,,1,Black Rimbo,RB,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Yudis,Black Rimbo,DM,0,0,0,,,1,Black Rimbo,DM,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Afin Romli,Black Rimbo,CM,0,0,0,,,1,Black Rimbo,CM,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Julian,Black Rimbo,AM,0,0,0,,,1,Black Rimbo,AM,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Isaac,Black Rimbo,RW,0,0,0,,,1,Black Rimbo,RW,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Dafitra,Black Rimbo,LW,0,0,0,,,1,Black Rimbo,LW,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Yafa,Black Rimbo,CF,0,0,0,,,1,Black Rimbo,CF,Blue Lion,2,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Nuha,Blue Lion,GK,0,0,1,,,1,Blue Lion,GK,Black Rimbo,0,1,1,OK,1
+M003,Black Rimbo vs Blue Lion,Faris,Blue Lion,CB,0,0,0,,,1,Blue Lion,CB,Black Rimbo,0,1,1,OK,1
+M003,Black Rimbo vs Blue Lion,Alfi,Blue Lion,RB,0,0,0,,,1,Blue Lion,RB,Black Rimbo,0,1,1,OK,1
+M003,Black Rimbo vs Blue Lion,Yuda,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,Black Rimbo,0,1,1,OK,1
+M003,Black Rimbo vs Blue Lion,Yudha,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,Black Rimbo,0,1,1,OK,1
+M003,Black Rimbo vs Blue Lion,Daiki,Blue Lion,DM,0,0,0,,,1,Blue Lion,DM,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Dendi,Blue Lion,CM,0,0,0,,,1,Blue Lion,CM,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Pebri,Blue Lion,AM,1,0,0,,,1,Blue Lion,AM,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Dito,Blue Lion,RW,0,0,0,,,1,Blue Lion,RW,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Hasbi,Blue Lion,LW,1,0,1,,,1,Blue Lion,LW,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Bagus,Blue Lion,CF,0,0,0,,,1,Blue Lion,CF,Black Rimbo,0,0,1,OK,1
+M003,Black Rimbo vs Blue Lion,Syahdan,Blue Lion,CB,0,0,0,,,1,Blue Lion,CB,Black Rimbo,0,1,1,OK,1
+M004,White Angel vs Red Demon,Dave,White Angel,GK,0,0,0,,,1,White Angel,GK,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Ivay,White Angel,CB,0,0,0,,,1,White Angel,CB,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Ridho Kiper,White Angel,CB,0,0,0,,,1,White Angel,CB,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Rizaldy,White Angel,RB,0,0,0,,,1,White Angel,RB,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Fathur,White Angel,LB,0,0,0,,,1,White Angel,LB,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Hiroyuki,White Angel,CM,0,0,0,,,1,White Angel,CM,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Dinan,White Angel,RW,1,0,0,,,1,White Angel,RW,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Ersya,White Angel,LW,0,0,0,,,1,White Angel,LW,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Ivan,White Angel,CF,0,0,0,,,1,White Angel,CF,Red Demon,2,0,1,OK,1
+M004,White Angel vs Red Demon,Rehan Mencho,Red Demon,GK,0,0,0,,,1,Red Demon,GK,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Ferdit,Red Demon,CB,0,0,0,,,1,Red Demon,CB,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Hafiz,Red Demon,RB,0,0,0,,,1,Red Demon,RB,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Rivan,Red Demon,LB,0,0,0,,,1,Red Demon,LB,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Hendro Lie,Red Demon,DM,0,0,0,,,1,Red Demon,DM,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Gugum,Red Demon,CM,1,0,0,,,1,Red Demon,CM,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Nashr,Red Demon,AM,0,0,0,,,1,Red Demon,AM,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Randi,Red Demon,RW,1,0,1,,,1,Red Demon,RW,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Dull,Red Demon,LW,0,0,1,,,1,Red Demon,LW,White Angel,1,0,1,OK,1
+M004,White Angel vs Red Demon,Moza,Red Demon,CF,0,0,0,,,1,Red Demon,CF,White Angel,1,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Nugi,Black Rimbo,GK,0,0,0,,,1,Black Rimbo,GK,Red Demon,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Iqbal,Black Rimbo,CB,0,0,0,,,1,Black Rimbo,CB,Red Demon,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Fahreza,Black Rimbo,RB,0,0,0,,,1,Black Rimbo,RB,Red Demon,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Yudis,Black Rimbo,DM,0,0,0,,,1,Black Rimbo,DM,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Afin Romli,Black Rimbo,CM,0,0,0,,,1,Black Rimbo,CM,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Julian,Black Rimbo,AM,0,0,0,,,1,Black Rimbo,AM,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Isaac,Black Rimbo,RW,0,0,0,,,1,Black Rimbo,RW,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Dafitra,Black Rimbo,LW,0,0,0,,,1,Black Rimbo,LW,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Yafa,Black Rimbo,CF,0,0,0,,,1,Black Rimbo,CF,Red Demon,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Rehan Mencho,Red Demon,GK,0,0,0,,,1,Red Demon,GK,Black Rimbo,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Ferdit,Red Demon,CB,0,0,0,,,1,Red Demon,CB,Black Rimbo,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Hafiz,Red Demon,RB,0,0,0,,,1,Red Demon,RB,Black Rimbo,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Rivan,Red Demon,LB,0,0,0,,,1,Red Demon,LB,Black Rimbo,0,1,1,OK,1
+M005,Black Rimbo vs Red Demon,Hendro Lie,Red Demon,DM,0,0,0,,,1,Red Demon,DM,Black Rimbo,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Gugum,Red Demon,CM,0,0,0,,,1,Red Demon,CM,Black Rimbo,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Nashr,Red Demon,AM,0,0,0,,,1,Red Demon,AM,Black Rimbo,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Randi,Red Demon,RW,0,0,0,,,1,Red Demon,RW,Black Rimbo,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Dull,Red Demon,LW,0,0,0,,,1,Red Demon,LW,Black Rimbo,0,0,1,OK,1
+M005,Black Rimbo vs Red Demon,Moza,Red Demon,CF,0,0,0,,,1,Red Demon,CF,Black Rimbo,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Dave,White Angel,GK,0,0,0,,,1,White Angel,GK,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Ivay,White Angel,CB,0,0,0,,,1,White Angel,CB,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Ridho Kiper,White Angel,CB,0,0,0,,,1,White Angel,CB,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Rizaldy,White Angel,RB,0,0,0,,,1,White Angel,RB,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Fathur,White Angel,LB,0,0,0,,,1,White Angel,LB,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Hiroyuki,White Angel,CM,0,0,0,,,1,White Angel,CM,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Dinan,White Angel,RW,0,0,0,,,1,White Angel,RW,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Ersya,White Angel,LW,0,0,0,,,1,White Angel,LW,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Ivan,White Angel,CF,0,0,0,,,1,White Angel,CF,Blue Lion,3,0,1,OK,1
+M006,White Angel vs Blue Lion,Nuha,Blue Lion,GK,0,0,0,,,1,Blue Lion,GK,White Angel,0,1,1,OK,1
+M006,White Angel vs Blue Lion,Faris,Blue Lion,CB,0,0,0,,,1,Blue Lion,CB,White Angel,0,1,1,OK,1
+M006,White Angel vs Blue Lion,Alfi,Blue Lion,RB,0,0,0,,,1,Blue Lion,RB,White Angel,0,1,1,OK,1
+M006,White Angel vs Blue Lion,Yuda,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,White Angel,0,1,1,OK,1
+M006,White Angel vs Blue Lion,Yudha,Blue Lion,LB,0,0,0,,,1,Blue Lion,LB,White Angel,0,1,1,OK,1
+M006,White Angel vs Blue Lion,Daiki,Blue Lion,DM,0,0,0,,,1,Blue Lion,DM,White Angel,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Dendi,Blue Lion,CM,0,0,1,,,1,Blue Lion,CM,White Angel,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Pebri,Blue Lion,AM,0,0,0,,,1,Blue Lion,AM,White Angel,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Dito,Blue Lion,RW,2,0,1,,,1,Blue Lion,RW,White Angel,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Hasbi,Blue Lion,LW,1,0,0,,,1,Blue Lion,LW,White Angel,0,0,1,OK,1
+M006,White Angel vs Blue Lion,Bagus,Blue Lion,CF,0,0,0,,,1,Blue Lion,CF,White Angel,0,0,1,OK,1
+`;
+/* Bobot skor pemain: samakan dengan sheet Setup (Penghargaan Pemain). Nilai Panitia tidak dipakai di tab per pekan. */
+const BOBOT = {main:0.5,gol:3,assist:2,cs:2,kuning:-1,merah:-3,kebobolanGK:-0.5};
+const GRP = {GK:"GK",CB:"DF",RB:"DF",LB:"DF",DM:"MF",CM:"MF",AM:"MF",RW:"FW",LW:"FW",CF:"FW"};
+const FORM = {GK:1,DF:4,MF:3,FW:3};
+const ORD = ["LB","CB","RB","DM","CM","AM","LW","CF","RW","GK"];
 const CLUBS = {"White Angel":"#9aa7b8","Red Demon":"#d1332e","Blue Lion":"#2563c9","Black Rimbo":"#222a30"};
-const TABS = [["klasemen","Klasemen"],["jadwal","Jadwal"],["statistik","Statistik"],["pemain","Pemain"],["penghargaan","Penghargaan"],["rekap","Rekap"]];
-const st = {tab:"klasemen", md:null, q:"", club:"", m:null, src:"demo", err:""};
+const TABS = [["klasemen","Klasemen"],["jadwal","Jadwal"],["pekan","Terbaik Pekan"],["statistik","Statistik"],["pemain","Pemain"],["penghargaan","Penghargaan"],["rekap","Rekap"]];
+const st = {tab:"klasemen", md:null, q:"", club:"", m:null, src:"demo", err:"", stat:[], pmd:null};
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = x => { const n = parseFloat(x); return isNaN(n) ? 0 : n; };
@@ -318,8 +454,43 @@ async function load(){
     }
   }
   st.m=buildModel(csv); st.src=src;
+  await loadStat();
   if(st.md===null) st.md=defaultMd();
+  if(st.pmd===null) st.pmd=defaultPmd();
   head(); draw();
+}
+async function loadStat(){
+  let csv=DEMO_STAT;
+  if(CONFIG.STAT_URL){
+    try{
+      const res=await fetch(CONFIG.STAT_URL+(CONFIG.STAT_URL.includes("?")?"&":"?")+"_="+Date.now(),{cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      csv=await res.text(); try{localStorage.setItem("pgl_stat",csv)}catch(e){}
+    }catch(e){ try{csv=localStorage.getItem("pgl_stat")||DEMO_STAT}catch(_){} }
+  }
+  const rows=parseCSV(csv); const h=rows.findIndex(r=>(r[0]||"").trim()==="ID Laga");
+  st.stat = h<0 ? [] : rows.slice(h+1).filter(r=>r[2]);
+}
+function pekanData(md){
+  const by={};
+  for(const r of st.stat){
+    if(num(r[16])!==1||num(r[18])!==md) continue;
+    const p=by[r[2]]||(by[r[2]]={n:r[2],klub:new Set(),pos:{},main:0,g:0,a:0,cs:0,y:0,r:0,kb:0});
+    const pos=r[4]||r[12]; p.klub.add(r[3]||r[11]); p.pos[pos]=(p.pos[pos]||0)+1;
+    p.main+=num(r[10]); p.g+=num(r[5]); p.a+=num(r[7]); p.cs+=num(r[15]); p.y+=num(r[8]); p.r+=num(r[9]);
+    if(pos==="GK") p.kb+=num(r[14]);
+  }
+  const W=BOBOT;
+  return Object.values(by).map(p=>{
+    p.pos=Object.entries(p.pos).sort((x,y)=>y[1]-x[1])[0][0];
+    p.klub=[...p.klub].join(" / ");
+    p.score=p.main*W.main+p.g*W.gol+p.a*W.assist+p.cs*W.cs+p.y*W.kuning+p.r*W.merah+p.kb*W.kebobolanGK;
+    return p;
+  }).sort((x,y)=>y.score-x.score||y.g-x.g||y.a-x.a||x.n.localeCompare(y.n));
+}
+function defaultPmd(){
+  const mds=[...new Set(M("jadwal").map(r=>num(r[1])))];
+  const has=mds.filter(m=>pekanData(m).length); return has.length?has[has.length-1]:(mds[0]||1);
 }
 function defaultMd(){
   const j=M("jadwal"); const open=j.find(r=>r[12]!=="Selesai");
@@ -380,6 +551,29 @@ function rank(title,key,sub,val){
   const rows=M(key).map(r=>`<li><span class="rk">${esc(r[0])}</span><span>${esc(r[1])}<small>${esc(clubTxt(r[2]))} · ${sub(r)}</small></span><b>${fmt(val(r))}</b></li>`).join("");
   return `<div class="box"><h3>${title}</h3><ol>${rows||`<li><span></span><span class="empty">Belum ada data</span><span></span></li>`}</ol></div>`;
 }
+function pekan(){
+  const mds=[...new Set(M("jadwal").map(r=>num(r[1])))];
+  const chips=`<div class="chips">${mds.map(x=>`<button data-pmd="${x}" aria-pressed="${st.pmd===x}">Matchday ${x}</button>`).join("")}</div>`;
+  const warn=CONFIG.CSV_URL&&!CONFIG.STAT_URL?`<div class="banner">Tab ini membaca sheet "Input Statistik". Isi <code>STAT_URL</code> dengan link CSV sheet tersebut; sementara ini yang tampil data contoh.</div>`:"";
+  const list=pekanData(st.pmd);
+  if(!list.length) return `<h2>Pemain terbaik pekan</h2>${warn}${chips}<div class="empty">Belum ada laga selesai pada matchday ini.</div>`;
+  const det=p=>[p.g&&`${p.g} gol`,p.a&&`${p.a} assist`,p.cs&&`${p.cs} clean sheet`,p.pos==="GK"&&`kebobolan ${p.kb}`,`${p.main} laga`].filter(Boolean).join(" · ");
+  const hero=(t,p)=>p?`<div class="hero"><div><small>${t}</small><h3>${esc(p.n)}</h3><small>${esc(p.klub)} · ${esc(p.pos)}</small><small>${det(p)}</small></div><div class="num">${fmt(p.score)}<small>poin</small></div></div>`:"";
+  const gk=list.find(p=>p.pos==="GK");
+  const rows=list.slice(0,10).map((p,i)=>`<tr${i===0?' class="top"':""}><td>${i+1}</td><td class="l">${esc(p.n)}</td><td class="l">${esc(p.klub)}</td><td>${esc(p.pos)}</td><td>${fmt(p.main)}</td><td>${fmt(p.g)}</td><td>${fmt(p.a)}</td><td>${fmt(p.cs)}</td><td>${fmt(p.y)}/${fmt(p.r)}</td><td>${p.pos==="GK"?fmt(p.kb):"–"}</td><td class="pts">${fmt(p.score)}</td></tr>`).join("");
+  const xi=["FW","MF","DF","GK"].map(g=>{
+    const ps=list.filter(p=>GRP[p.pos]===g).slice(0,FORM[g]).sort((a,b)=>ORD.indexOf(a.pos)-ORD.indexOf(b.pos));
+    return ps.length?`<div class="line">${ps.map(p=>`<div class="pl"><b>${esc(p.n)}</b><small>${esc(p.pos)} · ${esc(p.klub)}</small><span>${fmt(p.score)}</span></div>`).join("")}</div>`:"";
+  }).join("");
+  const win=mds.map(m=>[m,pekanData(m)[0]]).filter(x=>x[1]).map(([m,p])=>`<li><span class="rk">MD${m}</span><span>${esc(p.n)}<small>${esc(p.klub)} · ${det(p)}</small></span><b>${fmt(p.score)}</b></li>`).join("");
+  return `<h2>Pemain terbaik pekan</h2>${warn}${chips}
+  <div class="grid">${hero("Pemain terbaik Matchday "+st.pmd,list[0])}${hero("Kiper terbaik Matchday "+st.pmd,gk)}</div>
+  <h2>Peringkat matchday ${st.pmd}</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th class="l">Nama</th><th class="l">Klub</th><th>Pos</th><th>Main</th><th>Gol</th><th>Assist</th><th>CS</th><th>K/M</th><th>Kbbl</th><th>Poin</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">Poin = main ×0,5 + gol ×3 + assist ×2 + clean sheet ×2 − kuning ×1 − merah ×3 − kebobolan kiper ×0,5 (bobot sama dengan sheet Setup, dijumlah dari semua laga yang dimainkan pada matchday itu). K/M = kartu kuning/merah, Kbbl = kebobolan (kiper).</p>
+  <h2>Sebelas terbaik matchday ${st.pmd}</h2><div class="pitch">${xi}</div>
+  <h2>Pemain terbaik tiap pekan</h2><div class="box w"><ol>${win}</ol></div>`;
+}
 function statistik(){
   const s=Object.fromEntries(M("stat").map(r=>[r[0],r[7]]));
   const pick=(l,t)=>`<div><b>${fmt(s[l])}</b>${t}</div>`;
@@ -426,7 +620,7 @@ function rekap(){
   const venues=M("venue").map(r=>r[0]).filter(Boolean);
   return tbl("Ringkasan per matchday",M("stat"),false)+tbl("Poin klub per matchday",M("club_poin"),true)+tbl("Gol memasukkan per matchday",M("club_gm"),true)+tbl("Gol kebobolan per matchday",M("club_gk"),true)+(venues.length?`<h2>Venue</h2><div class="box"><ol>${venues.map(v=>`<li><span></span><span>${esc(v)}</span><span></span></li>`).join("")}</ol></div>`:"");
 }
-const VIEWS={klasemen,jadwal,statistik,pemain,penghargaan,rekap};
+const VIEWS={klasemen,jadwal,pekan,statistik,pemain,penghargaan,rekap};
 function draw(){
   document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${st.tab===k}">${l}</button>`).join("");
   const banner = st.src==="demo" ? `<div class="banner">Menampilkan data contoh. Isi <code>CSV_URL</code> di bagian atas skrip file ini dengan link CSV sheet "Web" agar tersambung otomatis.</div>` : "";
@@ -437,6 +631,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.tab){ st.tab=b.dataset.tab; location.hash=st.tab; draw(); scrollTo(0,0) }
   else if("md" in b.dataset){ st.md=b.dataset.md==="all"?"all":num(b.dataset.md); draw() }
+  else if("pmd" in b.dataset){ st.pmd=num(b.dataset.pmd); draw() }
   else if("club" in b.dataset){ st.club=b.dataset.club; draw() }
 });
 const h=location.hash.slice(1); if(VIEWS[h]) st.tab=h;
